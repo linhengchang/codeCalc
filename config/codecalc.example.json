@@ -1,0 +1,23 @@
+{
+  "serverUrl": "http://127.0.0.1:8090",
+  "internalRepos": [
+    "code.geesunn.com",
+    "192.168.1.3"
+  ],
+  "track": {
+    "include": ["**"],
+    "exclude": [
+      "**/.git/**",
+      "**/node_modules/**",
+      "**/vendor/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/*.md"
+    ]
+  },
+  "attribution": {
+    "whitespaceMode": "strict",
+    "mergePolicy": "conservative",
+    "allowUnknown": true
+  }
+}
