@@ -6,10 +6,12 @@
   ],
   "track": {
     "include": ["**"],
+    "excludeMode": "append",
     "exclude": [
       "**/.git/**",
       "**/node_modules/**",
       "**/vendor/**",
+      "**/openspec/**",
       "**/dist/**",
       "**/build/**",
       "**/*.md"

@@ -2,9 +2,8 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const { loadConfig } = require('../lib/config');
-const { parseUnifiedDiff } = require('../lib/diff');
+const { filterTrackedDiffFiles, parseUnifiedDiff } = require('../lib/diff');
 const { getAuthorEmail, getAuthorName, getCurrentBranch, getHeadCommit, getProjectName, getRepoId, getRepoRoot, getStagedDiff } = require('../lib/git');
 const { settleCommit } = require('../lib/attribution');
 const { ensureDatabase, enqueueUpload, insertSettlement, listPendingEvents, markEventsConsumed, updateEventPatches } = require('../lib/store');
@@ -59,7 +58,7 @@ function main() {
   const diffText = getStagedDiff(repoRoot);
   if (!diffText.trim()) return;
 
-  const diffFiles = parseUnifiedDiff(diffText);
+  const diffFiles = filterTrackedDiffFiles(parseUnifiedDiff(diffText), config.track);
   if (diffFiles.length === 0) return;
 
   const branch = getCurrentBranch(repoRoot);

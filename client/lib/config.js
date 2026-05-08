@@ -12,7 +12,8 @@ const DEFAULT_CONFIG = {
   internalRepos: ['code.geesunn.com', '192.168.1.3'],
   track: {
     include: ['**'],
-    exclude: ['**/.git/**', '**/node_modules/**', '**/vendor/**', '**/*.md']
+    excludeMode: 'append',
+    exclude: ['**/.git/**', '**/node_modules/**', '**/vendor/**', '**/openspec/**', '**/*.md']
   },
   attribution: {
     whitespaceMode: 'strict',
@@ -31,6 +32,44 @@ function deepMerge(base, override) {
     }
   }
   return out;
+}
+
+function normalizeTrackConfig(trackConfig) {
+  const track = deepMerge({}, trackConfig || {});
+  const excludeMode = track.excludeMode === 'replace' ? 'replace' : 'append';
+  track.include = Array.isArray(track.include) && track.include.length > 0 ? track.include : [...DEFAULT_CONFIG.track.include];
+  track.excludeMode = excludeMode;
+  track.exclude = Array.isArray(track.exclude) ? [...new Set(track.exclude)] : [];
+  return track;
+}
+
+function mergeTrackConfigs(...trackConfigs) {
+  const current = {
+    include: [...DEFAULT_CONFIG.track.include],
+    excludeMode: DEFAULT_CONFIG.track.excludeMode,
+    exclude: [...DEFAULT_CONFIG.track.exclude]
+  };
+
+  for (const trackConfig of trackConfigs) {
+    if (!trackConfig || typeof trackConfig !== 'object') continue;
+
+    const excludeMode = trackConfig.excludeMode === 'replace' ? 'replace' : 'append';
+    if (Array.isArray(trackConfig.include) && trackConfig.include.length > 0) {
+      current.include = [...trackConfig.include];
+    }
+
+    if (excludeMode === 'replace') {
+      current.exclude = [];
+    }
+
+    if (Array.isArray(trackConfig.exclude) && trackConfig.exclude.length > 0) {
+      current.exclude = [...new Set([...current.exclude, ...trackConfig.exclude])];
+    }
+
+    current.excludeMode = excludeMode;
+  }
+
+  return normalizeTrackConfig(current);
 }
 
 function getRepoRoot(cwd) {
@@ -74,6 +113,8 @@ function loadConfig(cwd) {
     configPath = repoConfigPath;
   }
 
+  config.track = mergeTrackConfigs(userConfig && userConfig.track, repoConfig && repoConfig.track);
+
   config.paths = {
     homeDir: CODECALC_HOME,
     dataDir: path.join(CODECALC_HOME, 'data'),
@@ -88,5 +129,7 @@ module.exports = {
   CODECALC_HOME,
   DEFAULT_CONFIG,
   getRepoRoot,
-  loadConfig
+  loadConfig,
+  mergeTrackConfigs,
+  normalizeTrackConfig
 };

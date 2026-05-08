@@ -1,5 +1,7 @@
 'use strict';
 
+const { shouldTrackFile } = require('./glob');
+
 function parseUnifiedDiff(diffText) {
   const files = [];
   const lines = diffText.split('\n');
@@ -52,6 +54,10 @@ function parseUnifiedDiff(diffText) {
 
   if (currentFile) files.push(currentFile);
   return files.filter((file) => file.filePath);
+}
+
+function filterTrackedDiffFiles(diffFiles, trackConfig) {
+  return (diffFiles || []).filter((file) => shouldTrackFile(file.filePath, trackConfig));
 }
 
 function buildPatchFromLineArrays(oldLines, newLines) {
@@ -138,6 +144,7 @@ module.exports = {
   buildPatchFromTexts,
   countChangedLines,
   extractChangedContents,
+  filterTrackedDiffFiles,
   normalizeContent,
   parseUnifiedDiff
 };

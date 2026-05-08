@@ -5,7 +5,7 @@ const path = require('path');
 const { loadConfig } = require('../lib/config');
 const { ensureDatabase, getStoreSummary, listPendingEvents } = require('../lib/store');
 const { getCurrentBranch, getRepoId, getRepoRoot, getStagedDiff } = require('../lib/git');
-const { parseUnifiedDiff } = require('../lib/diff');
+const { filterTrackedDiffFiles, parseUnifiedDiff } = require('../lib/diff');
 const { settleCommit } = require('../lib/attribution');
 const { loadManifest, getManifestPath } = require('../lib/manifest');
 const { retryPendingUploads } = require('../lib/retry');
@@ -43,7 +43,7 @@ function statusCommand() {
 function settlePreviewCommand() {
   const ctx = resolveContext();
   const diffText = getStagedDiff(ctx.repoRoot);
-  const diffFiles = parseUnifiedDiff(diffText);
+  const diffFiles = filterTrackedDiffFiles(parseUnifiedDiff(diffText), ctx.config.track);
   const pendingEvents = listPendingEvents(ctx.dbInfo.databasePath, ctx.repoId, ctx.branch);
   const stats = settleCommit(diffFiles, pendingEvents, ctx.config.attribution);
   printJson({

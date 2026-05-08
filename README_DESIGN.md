@@ -160,6 +160,7 @@ commit 时：
   "internalRepos": ["code.geesunn.com", "192.168.1.3"],
   "track": {
     "include": ["**"],
+    "excludeMode": "append",
     "exclude": ["**/node_modules/**", "**/*.md"]
   },
   "attribution": {
@@ -175,6 +176,11 @@ commit 时：
 1. 仓库根 `.codecalc.json`
 2. 用户目录 `~/.codecalc/config.json`
 3. 内置默认值
+
+### track.exclude 语义
+
+- `excludeMode: "append"`：默认值。按“内置默认 -> 全局配置 -> 仓库配置”逐层追加 `exclude`。
+- `excludeMode: "replace"`：从声明这一层开始重置前面的 `exclude`，后续层再继续按自己的模式合并。
 
 ## 服务端设计
 
